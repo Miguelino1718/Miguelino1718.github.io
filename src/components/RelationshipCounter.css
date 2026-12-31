@@ -302,3 +302,23 @@
     transform: none;
   }
 }
+
+/* Acabado scrapbook: contador como tarjeta de recuerdo */
+.relationship-counter {
+  background: #fffaf6;
+  border: 1px solid #e8d8d3;
+  border-radius: 7px;
+  box-shadow: 0 14px 34px rgba(81,45,57,.08);
+}
+.relationship-label { color: #9e6570; }
+.relationship-counter h3 { color: #854b5b; }
+.relationship-counter > p { color: #806f72; }
+.relationship-unit {
+  background: #f8efeb;
+  border: 1px solid #eadbd6;
+  border-radius: 5px;
+}
+.relationship-unit:hover { border-color: #c9959b; box-shadow: 0 8px 22px rgba(169,108,120,.13); }
+.relationship-unit strong { color: #9e5d6c; }
+.relationship-unit span { color: #806b70; }
+.relationship-message { color: #956a72; }

@@ -1,23 +1,412 @@
-.valorant-duo{box-sizing:border-box;padding:64px 20px;background:#101722;color:#fff;font-family:Inter,system-ui,sans-serif}
-.valorant-duo *{box-sizing:border-box}
-.duo-heading{text-align:center;margin:0 auto 32px}
-.duo-kicker{color:#ff6675;font-size:.75rem;font-weight:700;letter-spacing:.14em}
-.duo-heading h2{font-size:clamp(2rem,5vw,3rem);margin:8px 0}
-.duo-heading h2 span{color:#ff6675}
-.duo-heading>p:last-child,.duo-riot-id,.duo-footer{color:#aab6c6}
-.duo-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;max-width:900px;margin:auto}
-.duo-player{overflow:hidden;background:#232d3b;border:1px solid #394458;border-radius:18px}
-.duo-agent-art{height:250px;display:flex;justify-content:center;align-items:flex-end;background:radial-gradient(circle at 50% 65%,#4a5369,#1b2635 75%);overflow:hidden}
-.duo-agent-art img{max-height:110%;max-width:100%;object-fit:contain;filter:drop-shadow(0 8px 20px #0008)}
-.duo-player-body{padding:22px;text-align:center}
-.duo-player h3{font-size:1.5rem;margin:0 0 4px}
-.duo-riot-id{margin:0 0 20px;overflow-wrap:anywhere;font-size:.9rem}
-.duo-details{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 22px}
-.duo-details div{display:flex;flex-direction:column;gap:6px}
-.duo-details span{font-size:.7rem;letter-spacing:.08em;color:#aab6c6}
-.duo-details strong{font-size:1.15rem}
-.duo-tracker{display:block;background:#ff6675;color:#111923;text-decoration:none;font-weight:700;padding:12px;border-radius:9px;transition:background .2s,transform .2s}
-.duo-tracker:hover{background:#ff8a96;transform:translateY(-2px)}
-.duo-tracker:focus-visible{outline:3px solid #fff;outline-offset:3px}
-.duo-footer{text-align:center;margin:28px 0 0}
-@media(max-width:620px){.valorant-duo{padding:48px 14px}.duo-grid{grid-template-columns:1fr;max-width:410px}.duo-agent-art{height:230px}}
+.valorant-duo {
+    box-sizing: border-box;
+    padding: 64px 20px;
+    background: #101722;
+    color: #fff;
+    font-family: Inter, system-ui, sans-serif
+}
+
+.valorant-duo * {
+    box-sizing: border-box
+}
+
+.duo-heading {
+    text-align: center;
+    margin: 0 auto 32px
+}
+
+.duo-kicker {
+    color: #ff6675;
+    font-size: .75rem;
+    font-weight: 700;
+    letter-spacing: .14em
+}
+
+.duo-heading h2 {
+    font-size: clamp(2rem, 5vw, 3rem);
+    margin: 8px 0
+}
+
+.duo-heading h2 span {
+    color: #ff6675
+}
+
+.duo-heading>p:last-child,
+.duo-riot-id,
+.duo-footer {
+    color: #e6aeb7;
+    font-weight: 500;
+}
+
+.duo-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    max-width: 900px;
+    margin: auto
+}
+
+.duo-player {
+    overflow: hidden;
+    background: #232d3b;
+    border: 1px solid #394458;
+    border-radius: 18px
+}
+
+.duo-agent-art {
+    height: 250px;
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    background: radial-gradient(circle at 50% 65%, #4a5369, #1b2635 75%);
+    overflow: hidden
+}
+
+.duo-agent-art img {
+    max-height: 110%;
+    max-width: 100%;
+    object-fit: contain;
+    filter: drop-shadow(0 8px 20px #0008)
+}
+
+.duo-player-body {
+    padding: 22px;
+    text-align: center
+}
+
+.duo-player h3 {
+    font-size: 1.5rem;
+    margin: 0 0 4px
+}
+
+.duo-riot-id {
+    margin: 0 0 20px;
+    overflow-wrap: anywhere;
+    font-size: .9rem
+}
+
+.duo-details {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 0 0 22px
+}
+
+.duo-details div {
+    display: flex;
+    flex-direction: column;
+    gap: 6px
+}
+
+.duo-details span {
+    font-size: .7rem;
+    letter-spacing: .08em;
+    color: #aab6c6
+}
+
+.duo-details strong {
+    font-size: 1.15rem
+}
+
+.duo-tracker {
+    display: block;
+    background: #ff6675;
+    color: #111923;
+    text-decoration: none;
+    font-weight: 700;
+    padding: 12px;
+    border-radius: 9px;
+    transition: background .2s, transform .2s
+}
+
+.duo-tracker:hover {
+    background: #ff8a96;
+    transform: translateY(-2px)
+}
+
+.duo-tracker:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 3px
+}
+
+.duo-footer {
+    text-align: center;
+    margin: 28px 0 0
+}
+
+@media(max-width:620px) {
+    .valorant-duo {
+        padding: 48px 14px
+    }
+
+    .duo-grid {
+        grid-template-columns: 1fr;
+        max-width: 410px
+    }
+
+    .duo-agent-art {
+        height: 230px
+    }
+}
+
+/* La sección gamer conserva su identidad, coordinada con el borgoña */
+.valorant-duo {
+    background: #302831;
+}
+
+.duo-heading h2 span {
+    color: #e6aeb7;
+}
+
+.duo-kicker {
+    color: #e6aeb7;
+}
+
+.duo-player {
+    background: #40343e;
+    border-color: #66515d;
+}
+
+.duo-agent-art {
+    background: radial-gradient(circle at 50% 65%, #68515e, #302832 75%);
+}
+
+.duo-tracker {
+    background: #d99aa5;
+    color: #302831;
+}
+
+.duo-tracker:hover {
+    background: #efb8c0;
+}
+/* GALERÍA DE CLIPS VALORANT */
+
+.valorant-clips-section {
+  max-width: 1000px;
+  margin: 65px auto 0;
+}
+
+.valorant-clips-heading {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.valorant-clips-heading > p {
+  color: #E6AEB7;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+.valorant-clips-heading h3 {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 42px;
+  color: #FFF8F4;
+  margin: 0 0 8px;
+}
+
+.valorant-clips-heading > span {
+  color: #806D70;
+  font-size: 13px;
+}
+
+.valorant-clips-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.valorant-clip-card {
+  min-width: 0;
+  background: #FFFAF6;
+  border: 1px solid #E8D8D2;
+  border-radius: 15px;
+  overflow: hidden;
+  box-shadow: 0 10px 25px rgba(81,45,57,.07);
+}
+
+.valorant-clip-preview {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background: #211C20;
+  overflow: hidden;
+}
+
+.valorant-clip-preview video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.valorant-clip-play {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 48px;
+  height: 48px;
+  border: 1px solid rgba(255,255,255,.7);
+  border-radius: 50%;
+  background: rgba(81,45,57,.72);
+  color: white;
+  font-size: 17px;
+  cursor: pointer;
+  transition: transform .2s, background .2s;
+}
+
+.valorant-clip-play:hover {
+  transform: scale(1.12);
+  background: #A84E5B;
+}
+
+.valorant-clip-number {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 5px 9px;
+  border-radius: 20px;
+  background: rgba(41,35,33,.75);
+  color: white;
+  font-size: 9px;
+  letter-spacing: .1em;
+}
+
+.valorant-clip-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 16px;
+}
+
+.valorant-clip-info h3 {
+  color: #51323D;
+  font-size: 16px;
+  margin: 0 0 5px;
+}
+
+.valorant-clip-info p {
+  color: #806D70;
+  font-size: 11px;
+  margin: 0;
+  line-height: 1.5;
+}
+
+.valorant-clip-button {
+  flex-shrink: 0;
+  border: 1px solid #E8D8D2;
+  border-radius: 20px;
+  background: transparent;
+  padding: 8px 11px;
+  color: #A84E5B;
+  font-size: 11px;
+  cursor: pointer;
+  transition: all .2s;
+}
+
+.valorant-clip-button:hover {
+  background: #A84E5B;
+  color: white;
+}
+
+/* REPRODUCTOR AMPLIADO */
+
+.valorant-video-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  background: rgba(29,23,25,.92);
+  backdrop-filter: blur(8px);
+}
+
+.valorant-video-content {
+  width: min(900px, 100%);
+  background: #FFFAF6;
+  border-radius: 17px;
+  overflow: hidden;
+  box-shadow: 0 25px 70px rgba(0,0,0,.3);
+}
+
+.valorant-video-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 17px 22px;
+}
+
+.valorant-video-header span {
+  color: #A66B75;
+  font-size: 9px;
+  letter-spacing: .15em;
+  font-weight: 700;
+}
+
+.valorant-video-header h3 {
+  color: #51323D;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 25px;
+  margin: 4px 0 0;
+}
+
+.valorant-video-close {
+  width: 35px;
+  height: 35px;
+  border: 1px solid #E8D8D2;
+  border-radius: 50%;
+  background: transparent;
+  color: #51323D;
+  font-size: 25px;
+  cursor: pointer;
+}
+
+.valorant-video-content > video {
+  display: block;
+  width: 100%;
+  max-height: 75vh;
+  background: #171416;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 700px) {
+  .valorant-clips-section {
+    margin-top: 45px;
+  }
+
+  .valorant-clips-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .valorant-clip-info {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 12px;
+  }
+
+  .valorant-clip-button {
+    width: 100%;
+  }
+}
+
+@media (max-width: 420px) {
+  .valorant-clips-grid {
+    grid-template-columns: 1fr;
+  }
+}
+/* Fondo compartido de toda la sección gamer */
+.gaming-section {
+    background: #302831;
+    color: #fff;
+    padding-bottom: 70px;
+}
+
+.gaming-section .valorant-duo {
+    background: transparent;
+}
