@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 620">
+<defs><pattern id="paper" width="28" height="28" patternUnits="userSpaceOnUse"><circle cx="3" cy="4" r="1" fill="#8e3f50" opacity=".08"/></pattern></defs>
+<rect width="1200" height="620" fill="#f2e7df"/><rect width="1200" height="620" fill="url(#paper)"/>
+<path d="M0 465L1200 465" stroke="#b98f83" stroke-width="3" stroke-dasharray="12 12"/>
+<g fill="none" stroke="#8e3f50" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+<path d="M350 370l-40-95 35-85 70-35 70 35 35 85-40 95z"/><path d="M700 370l-40-95 35-85 70-35 70 35 35 85-40 95z"/>
+<path d="M390 225l-10-65 45 35 35-35-5 65M740 225l-10-65 45 35 35-35-5 65"/>
+<path d="M370 295q35 35 70 0M720 295q35 35 70 0"/>
+</g>
+<g fill="#a84e5b" font-family="Georgia,serif" text-anchor="middle"><text x="600" y="85" font-size="35" letter-spacing="8">ESCENA DEL CRIMEN</text><text x="600" y="535" font-size="27" letter-spacing="5">DOS SOSPECHOSOS · CERO REMORDIMIENTO</text></g>
+<g fill="#b99a82" font-family="Arial,sans-serif" font-weight="bold"><text x="180" y="420" font-size="40">01</text><text x="940" y="420" font-size="40">02</text></g>
+<path d="M110 115l180 0M910 115l180 0" stroke="#b99a82" stroke-width="5"/>
+</svg>
