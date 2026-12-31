@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react';
+
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Heart, ArrowDown, Menu, X, Camera, Video, Play,
   Music, ChevronLeft, ChevronRight, Mail, Search, Layers,
@@ -18,11 +19,11 @@ const memories = [
   { id: 'm7', title: 'Carta de Halloween', month: 'OCTUBRE', type: 'photo', src: 'recuerdos/hallowen.jpeg' },
   { id: 'm8', title: 'Viendo Boys Over flowers', month: 'NOVIEMBRE', type: 'photo', src: 'recuerdos/BOF.jpeg' },
   { id: 'm9', title: 'Omg Sic seven', month: 'NOVIEMBRE', type: 'photo', src: 'recuerdos/sicseven.jpeg' },
-  { id: 'm10', title: 'Cosplay Lamdadelta', month: 'NOVIEMBRE', type: 'photo', src: 'recuerdos/ld.jpeg' },
-  { id: 'm11', title: 'Dos gatitas hermosas', month: 'NOVIEMBRE', type: 'photo', src: 'recuerdos/gatitas.jpeg' },
+  { id: 'm10', title: 'Cosplay Lambdadelta', month: 'NOVIEMBRE', type: 'photo', src: 'recuerdos/ld.jpeg' },
+  { id: 'm11', title: 'Dos lindas gatitas', month: 'NOVIEMBRE', type: 'photo', src: 'recuerdos/gatitas.jpeg' },
   { id: 'm12', title: 'Harvey x Stress Relief', month: 'NOVIEMBRE', type: 'video', src: 'recuerdos/SRH.mp4' },
-  { id: 'm13', title: 'Contrato de corazon', month: 'NOVIEMBRE', type: 'photo', src: 'recuerdos/corazoncv.jpg' },
-  { id: 'm14', title: 'Besito con hot dog', month: 'NOVIEMBRE', type: 'photo', src: 'recuerdos/BH.png' },
+  { id: 'm13', title: 'Contrato de corazón', month: 'NOVIEMBRE', type: 'photo', src: 'recuerdos/corazoncv.jpg' },
+  { id: 'm14', title: 'Besito hotdog', month: 'NOVIEMBRE', type: 'photo', src: 'recuerdos/BH.png' },
   { id: 'm15', title: 'Un barco de papel', month: 'DICIEMBRE', type: 'photo', src: 'recuerdos/Bp.jpg' },
 ];
 
@@ -59,9 +60,14 @@ const letterParagraphs = [
 ];
 
 function Heading({ eyebrow, title, subtitle }) {
-  return <div className="section-heading"><span className="eyebrow">{eyebrow}</span><h2>{title}</h2>{subtitle && <p>{subtitle}</p>}</div>;
+  return (
+    <div className="section-heading">
+      <span className="eyebrow">{eyebrow}</span>
+      <h2>{title}</h2>
+      {subtitle && <p>{subtitle}</p>}
+    </div>
+  );
 }
-
 
 function MemoryModal({ memory, onClose, onMove }) {
   const [zoom, setZoom] = useState(1);
@@ -130,7 +136,6 @@ function MemoryModal({ memory, onClose, onMove }) {
                     setDragging(false);
                   }
                 }}
-
                 onTouchMove={(e) => {
                   if (e.touches.length !== 2 || !pinching) return;
 
@@ -151,7 +156,6 @@ function MemoryModal({ memory, onClose, onMove }) {
                     setPan({ x: 0, y: 0 });
                   }
                 }}
-
                 onTouchEnd={(e) => {
                   if (e.touches.length < 2) {
                     setPinching(false);
@@ -167,7 +171,8 @@ function MemoryModal({ memory, onClose, onMove }) {
                     return next;
                   });
                 }}
-              ><img
+              >
+                <img
                   src={`${import.meta.env.BASE_URL}${memory.src}`}
                   alt={memory.title}
                   draggable="false"
@@ -193,7 +198,6 @@ function MemoryModal({ memory, onClose, onMove }) {
                     if (pinching) return;
                     if (zoom <= 1 && !imageOverflow) return;
 
-                    e.currentTarget.setPointerCapture(e.pointerId);
                     setDragging(true);
                     setDragStart({
                       x: e.clientX - pan.x,
@@ -285,6 +289,15 @@ export default function App() {
   const [letterOpened, setLetterOpened] = useState(false);
   const [memorySearch, setMemorySearch] = useState('');
 
+  // Referencia y estado del arrastre de miniaturas.
+  const thumbnailsRef = useRef(null);
+  const thumbnailDrag = useRef({
+    active: false,
+    moved: false,
+    startX: 0,
+    scrollLeft: 0
+  });
+
   const nav = [
     ['inicio', 'Inicio'], ['nosotros', 'Nosotros'], ['recuerdos', 'Recuerdos'],
     ['stats', 'Nuestros Stats'], ['duo', 'El Duo ♥'],
@@ -296,69 +309,108 @@ export default function App() {
     (memoryType === 'all' || memory.type === memoryType) &&
     memory.title.toLowerCase().includes(memorySearch.toLowerCase())
   );
+
   const currentMemory = filteredMemories[
     Math.min(memoryIndex, Math.max(filteredMemories.length - 1, 0))
   ];
+
   // El álbum avanza solo: espera un tiempo variable y elige otro recuerdo al azar.
   useEffect(() => {
     if (filteredMemories.length < 2 || activeMemory) return;
+
     const delay = 4500 + Math.random() * 3500;
+
     const timer = window.setTimeout(() => {
       setMemoryIndex((current) => {
         let next = Math.floor(Math.random() * filteredMemories.length);
-        if (next === current) next = (next + 1 + Math.floor(Math.random() * (filteredMemories.length - 1))) % filteredMemories.length;
+
+        if (next === current) {
+          next = (current + 1 + Math.floor(Math.random() * (filteredMemories.length - 1))) % filteredMemories.length;
+        }
+
         return next;
       });
     }, delay);
+
     return () => window.clearTimeout(timer);
   }, [memoryIndex, memoryMonth, memoryType, filteredMemories.length, activeMemory]);
+
   const moveMemory = (direction) => {
     const current = memories.findIndex((item) => item.id === activeMemory.id);
     const next = (current + direction + memories.length) % memories.length;
     setActiveMemory(memories[next]);
   };
-  const changeMemoryFilter = (setter, value) => { setter(value); setMemoryIndex(0); };
+
+  const changeMemoryFilter = (setter, value) => {
+    setter(value);
+    setMemoryIndex(0);
+  };
+
   const answer = answers[answerIndex];
 
   return (
     <>
       <header className="topbar">
-        <a className="brand" href="#inicio"><Heart size={19} fill="currentColor" /> M &amp; M <span>♡</span></a>
+        <a className="brand" href="#inicio">
+          <Heart size={19} fill="currentColor" /> M &amp; M <span>♡</span>
+        </a>
+
         <nav className={menuOpen ? 'nav open' : 'nav'} aria-label="Navegación principal">
-          {nav.map(([id, label]) => <a key={id} href={`#${id}`} onClick={() => setMenuOpen(false)}>{label}</a>)}
+          {nav.map(([id, label]) => (
+            <a key={id} href={`#${id}`} onClick={() => setMenuOpen(false)}>
+              {label}
+            </a>
+          ))}
         </nav>
-        <button className="menu-btn" aria-label={menuOpen ? 'Cerrar menú' : 'Abrir menú'} onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X /> : <Menu />}</button>
+
+        <button
+          className="menu-btn"
+          aria-label={menuOpen ? 'Cerrar menú' : 'Abrir menú'}
+          onClick={() => setMenuOpen(!menuOpen)}
+        >
+          {menuOpen ? <X /> : <Menu />}
+        </button>
       </header>
 
       <main className="scrapbook-site">
         <section className="hero" id="inicio">
-          <div className="hero-photo"><img src={`${import.meta.env.BASE_URL}Banner.png`} alt="Miguel y Mari" /></div>
-          <div className="hero-spark s1">✦</div><div className="hero-spark s2">✧</div>
+          <div className="hero-photo">
+            <img src={`${import.meta.env.BASE_URL}Banner.png`} alt="Miguel y Mari" />
+          </div>
+          <div className="hero-spark s1">✦</div>
+          <div className="hero-spark s2">✧</div>
+
           <div className="hero-inner">
             <span className="hero-label">✧ UN NUEVO AÑO ✧</span>
-            <h1><span className="hero-title-first">Para mi&nbsp;&nbsp;</span><span className="hero-title-second"><em>Marilinda</em><span className="gold-dot">♡</span></span></h1>
+            <h1>
+              <span className="hero-title-first">Para mi&nbsp;&nbsp;</span>
+              <span className="hero-title-second">
+                <em>Marilinda</em>
+                <span className="gold-dot">♡</span>
+              </span>
+            </h1>
             <p>Un lugarcito para nuestras risas, recuerdos y todas las historias que todavía nos esperan.</p>
-            <a href="#combinacion" className="primary-link">Seguir descubriendo <ArrowDown size={17} /></a>
+            <a href="#combinacion" className="primary-link">
+              Seguir descubriendo <ArrowDown size={17} />
+            </a>
             <div className="hero-sign">Miguel <span>♥</span> Mariana</div>
           </div>
+
           <div className="hero-bottom">Hecho con cariño, para ti</div>
         </section>
 
-        <section className="time-section" id="tiempo"><RelationshipCounter /></section>
-
+        <section className="time-section" id="tiempo">
+          <RelationshipCounter />
+        </section>
 
         <section id="combinacion" className="section cream combination-section">
           <div className="wrap">
             <Heading eyebrow="01 · TÚ Y YO" title="Nuestro combo" />
 
             <div className="mbti-pair">
-
               <article className="mbti-person">
                 <div className="mbti-photo">
-                  <img
-                    src={`${import.meta.env.BASE_URL}mari.png`}
-                    alt="Mari"
-                  />
+                  <img src={`${import.meta.env.BASE_URL}mari.png`} alt="Mari" />
                   <div className="mbti-photo-caption">
                     <span>LA LÓGICA</span>
                     <h3>Mariana</h3>
@@ -369,10 +421,7 @@ export default function App() {
 
               <article className="mbti-person">
                 <div className="mbti-photo">
-                  <img
-                    src={`${import.meta.env.BASE_URL}miguel.png`}
-                    alt="Miguel"
-                  />
+                  <img src={`${import.meta.env.BASE_URL}miguel.png`} alt="Miguel" />
                   <div className="mbti-photo-caption">
                     <span>EL LOGISTA</span>
                     <h3>Miguel</h3>
@@ -380,7 +429,6 @@ export default function App() {
                   </div>
                 </div>
               </article>
-
             </div>
 
             <div className="combination-divider">
@@ -438,7 +486,12 @@ export default function App() {
 
         <section id="recuerdos" className="section white">
           <div className="wrap">
-            <Heading eyebrow="02 · NUESTRO ÁLBUM" title="Nuestros recuerdos" subtitle="Quince pequeños momentos que forman parte de nuestra historia." />
+            <Heading
+              eyebrow="02 · NUESTRO ÁLBUM"
+              title="Nuestros recuerdos"
+              subtitle="Quince pequeños momentos que forman parte de nuestra historia."
+            />
+
             <div className="memory-controls">
               <div className="memory-search">
                 <Search size={19} />
@@ -493,24 +546,135 @@ export default function App() {
                 {filteredMemories.length} recuerdos encontrados
               </span>
             </div>
-            {currentMemory ? <div className="memory-carousel">
-              <button className="memory-nav prev" aria-label="Recuerdo anterior" onClick={() => setMemoryIndex((memoryIndex - 1 + filteredMemories.length) % filteredMemories.length)}><ChevronLeft /></button>
-              <button className="memory-feature" onClick={() => setActiveMemory(currentMemory)}>
-                <div className="memory-feature-media">
-                  {currentMemory.src ? (currentMemory.type === 'video' ? <video src={`${import.meta.env.BASE_URL}${currentMemory.src}`} muted playsInline /> : <img src={`${import.meta.env.BASE_URL}${currentMemory.src}`} alt={currentMemory.title} />) : <div className="memory-feature-placeholder">{currentMemory.type === 'video' ? <Video size={42} /> : <Camera size={42} />}<span>{currentMemory.type === 'video' ? 'VIDEO POR AGREGAR' : 'FOTOGRAFÍA POR AGREGAR'}</span></div>}
-                  {currentMemory.type === 'video' && <span className="memory-play-mark"><Play fill="currentColor" /></span>}
+
+            {currentMemory ? (
+              <div className="memory-carousel">
+                <button
+                  className="memory-nav prev"
+                  aria-label="Recuerdo anterior"
+                  onClick={() => setMemoryIndex((memoryIndex - 1 + filteredMemories.length) % filteredMemories.length)}
+                >
+                  <ChevronLeft />
+                </button>
+
+                <button className="memory-feature" onClick={() => setActiveMemory(currentMemory)}>
+                  <div className="memory-feature-media">
+                    {currentMemory.src ? (
+                      currentMemory.type === 'video' ? (
+                        <video
+                          src={`${import.meta.env.BASE_URL}${currentMemory.src}`}
+                          muted
+                          playsInline
+                        />
+                      ) : (
+                        <img
+                          src={`${import.meta.env.BASE_URL}${currentMemory.src}`}
+                          alt={currentMemory.title}
+                        />
+                      )
+                    ) : (
+                      <div className="memory-feature-placeholder">
+                        {currentMemory.type === 'video' ? <Video size={42} /> : <Camera size={42} />}
+                        <span>{currentMemory.type === 'video' ? 'VIDEO POR AGREGAR' : 'FOTOGRAFÍA POR AGREGAR'}</span>
+                      </div>
+                    )}
+                    {currentMemory.type === 'video' && (
+                      <span className="memory-play-mark">
+                        <Play fill="currentColor" />
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="memory-feature-caption">
+                    <span className="mini-label">
+                      {currentMemory.month} · {String(memories.findIndex((item) => item.id === currentMemory.id) + 1).padStart(2, '0')} / 15
+                    </span>
+                    <h3>{currentMemory.title}</h3>
+                    <span>Ver recuerdo completo ↗</span>
+                  </div>
+                </button>
+
+                <button
+                  className="memory-nav next"
+                  aria-label="Siguiente recuerdo"
+                  onClick={() => setMemoryIndex((memoryIndex + 1) % filteredMemories.length)}
+                >
+                  <ChevronRight />
+                </button>
+
+                <div className="memory-carousel-footer">
+                  <span>
+                    {String(memoryIndex + 1).padStart(2, '0')} / {String(filteredMemories.length).padStart(2, '0')} recuerdos
+                  </span>
+                  <div className="memory-dots">
+                    {filteredMemories.map((memory, index) => (
+                      <button
+                        key={memory.id}
+                        aria-label={`Ir al recuerdo ${index + 1}`}
+                        className={index === memoryIndex ? 'active' : ''}
+                        onClick={() => setMemoryIndex(index)}
+                      />
+                    ))}
+                  </div>
                 </div>
-                <div className="memory-feature-caption"><span className="mini-label">{currentMemory.month} · {String(memories.findIndex((item) => item.id === currentMemory.id) + 1).padStart(2, '0')} / 15</span><h3>{currentMemory.title}</h3><span>Ver recuerdo completo ↗</span></div>
-              </button>
-              <button className="memory-nav next" aria-label="Siguiente recuerdo" onClick={() => setMemoryIndex((memoryIndex + 1) % filteredMemories.length)}><ChevronRight /></button>
-              <div className="memory-carousel-footer"><span>{String(memoryIndex + 1).padStart(2, '0')} / {String(filteredMemories.length).padStart(2, '0')} recuerdos</span><div className="memory-dots">{filteredMemories.map((memory, index) => <button key={memory.id} aria-label={`Ir al recuerdo ${index + 1}`} className={index === memoryIndex ? 'active' : ''} onClick={() => setMemoryIndex(index)} />)}</div></div>
-            </div> : <p className="memory-empty">No hay recuerdos de este tipo en ese mes todavía.</p>}
-            <div className="memory-thumbnails">
+              </div>
+            ) : (
+              <p className="memory-empty">No hay recuerdos de este tipo en ese mes todavía.</p>
+            )}
+
+            {/* Miniaturas: arrastre con mouse y desplazamiento táctil nativo. */}
+            <div
+              className="memory-thumbnails"
+              ref={thumbnailsRef}
+              onMouseDown={(e) => {
+                if (e.button !== 0) return;
+
+                const container = e.currentTarget;
+
+                thumbnailDrag.current = {
+                  active: true,
+                  moved: false,
+                  startX: e.clientX,
+                  scrollLeft: container.scrollLeft
+                };
+              }}
+              onMouseMove={(e) => {
+                const drag = thumbnailDrag.current;
+
+                if (!drag.active) return;
+
+                const distance = e.clientX - drag.startX;
+
+                if (Math.abs(distance) > 6) {
+                  drag.moved = true;
+                }
+
+                if (drag.moved) {
+                  e.preventDefault();
+                  e.currentTarget.scrollLeft = drag.scrollLeft - distance;
+                }
+              }}
+              onMouseUp={() => {
+                thumbnailDrag.current.active = false;
+              }}
+              onMouseLeave={() => {
+                thumbnailDrag.current.active = false;
+              }}
+              onClickCapture={(e) => {
+                if (thumbnailDrag.current.moved) {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  thumbnailDrag.current.moved = false;
+                }
+              }}
+            >
               {filteredMemories.map((memory, index) => (
                 <button
                   key={memory.id}
+                  type="button"
                   className={index === memoryIndex ? 'memory-thumb active' : 'memory-thumb'}
                   onClick={() => setMemoryIndex(index)}
+                  draggable={false}
                 >
                   <div className="memory-thumb-media">
                     {memory.src ? (
@@ -519,12 +683,14 @@ export default function App() {
                           src={`${import.meta.env.BASE_URL}${memory.src}`}
                           muted
                           preload="metadata"
+                          draggable={false}
                         />
                       ) : (
                         <img
                           src={`${import.meta.env.BASE_URL}${memory.src}`}
                           alt={memory.title}
                           loading="lazy"
+                          draggable={false}
                         />
                       )
                     ) : (
@@ -544,13 +710,17 @@ export default function App() {
           <div className="wrap">
             <Heading eyebrow="03 · Nuestros Stats" title="Las estadísticas no mienten" subtitle="No se sumar ayuda." />
             <div className="numbers-grid">
-              {stats.map(([value, label]) => <article className="number-card" key={label}><strong>{value}</strong><p>{label}</p></article>)}
+              {stats.map(([value, label]) => (
+                <article className="number-card" key={label}>
+                  <strong>{value}</strong>
+                  <p>{label}</p>
+                </article>
+              ))}
             </div>
           </div>
         </section>
+
         <div id="duo" className="gaming-section">
-
-
           <ValorantSection />
 
           <div className="starcraft-teaser">
@@ -564,34 +734,124 @@ export default function App() {
         <section id="cancion" className="section blush song-section">
           <div className="wrap narrow">
             <Heading eyebrow="05 · Nuestra canción" title="Nuestra canción, nuestro comienzo" />
-            <div className="youtube-frame"><iframe src="https://www.youtube-nocookie.com/embed/O-aavAlSYgc" title="Can't Help Falling in Love — Elvis Presley" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen /></div>
-            <div className="song-caption"><span className="mini-label">NUESTRA CANCIÓN</span><h3>Can’t Help Falling in Love</h3><p>Elvis Presley</p><div className="song-note">Octubre siempre tendrá un lugar especial para mí, porque fue el mes en que empezamos a salir(técnicamente jsjs). Desde entonces, esta canción tiene un significado diferente: me recuerda a ti, a nosotros y a lo bonito que fue comenzar esta historia.</div></div>
+            <div className="youtube-frame">
+              <iframe
+                src="https://www.youtube-nocookie.com/embed/O-aavAlSYgc"
+                title="Can't Help Falling in Love — Elvis Presley"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                referrerPolicy="strict-origin-when-cross-origin"
+                allowFullScreen
+              />
+            </div>
+            <div className="song-caption">
+              <span className="mini-label">NUESTRA CANCIÓN</span>
+              <h3>Can’t Help Falling in Love</h3>
+              <p>Elvis Presley</p>
+              <div className="song-note">
+                Octubre siempre tendrá un lugar especial para mí, porque fue el mes en que empezamos a salir (técnicamente jsjs). Desde entonces, esta canción tiene un significado diferente: me recuerda a ti, a nosotros y a lo bonito que fue comenzar esta historia.
+              </div>
+            </div>
           </div>
         </section>
 
         <section id="cuestionario" className="section cream us-section">
           <div className="wrap narrow">
-            <Heading eyebrow="06 · CUESTIONARIO DE COMPATIBILIDAD" title="¿Quién es?" subtitle="Siete preguntas para determinar la sentencia." />
+            <Heading
+              eyebrow="06 · CUESTIONARIO DE COMPATIBILIDAD"
+              title="¿Quién es?"
+              subtitle="Siete preguntas para determinar la sentencia."
+            />
+
             <div className="investigation-panel">
-              <div className="investigation-topline"><span>EXPEDIENTE N.º 001 · INTERROGATORIO</span><span>PRUEBA {String(answerIndex + 1).padStart(2, '0')} / 07</span></div>
-              <div className="investigation-progress"><span style={{ width: `${((answerIndex + (answerRevealed ? 1 : 0)) / answers.length) * 100}%` }} /></div>
+              <div className="investigation-topline">
+                <span>EXPEDIENTE N.º 001 · INTERROGATORIO</span>
+                <span>PRUEBA {String(answerIndex + 1).padStart(2, '0')} / 07</span>
+              </div>
+
+              <div className="investigation-progress">
+                <span style={{ width: `${((answerIndex + (answerRevealed ? 1 : 0)) / answers.length) * 100}%` }} />
+              </div>
+
               <span className="evidence-label">DECLARACIÓN {String(answerIndex + 1).padStart(2, '0')}</span>
               <h3 className="investigation-question">{answer[0]}</h3>
+
               <div className={answer[1] === 'Ambos' ? 'suspect-buttons has-both' : 'suspect-buttons'}>
-                {['Mari', 'Miguel', ...(answer[1] === 'Ambos' ? ['Ambos'] : [])].map((name) => <button key={name} disabled={answerRevealed} className={answerRevealed && name === answer[1] ? 'suspect-button correct' : answerRevealed && name === selectedAnswer ? 'suspect-button incorrect' : 'suspect-button'} onClick={() => { setSelectedAnswer(name); setAnswerRevealed(true); }}>{name.toUpperCase()}<small>{name === 'Ambos' ? 'COARTÍFICES' : 'SOSPECHOSO/A'}</small></button>)}
+                {['Mari', 'Miguel', ...(answer[1] === 'Ambos' ? ['Ambos'] : [])].map((name) => (
+                  <button
+                    key={name}
+                    disabled={answerRevealed}
+                    className={
+                      answerRevealed && name === answer[1]
+                        ? 'suspect-button correct'
+                        : answerRevealed && name === selectedAnswer
+                          ? 'suspect-button incorrect'
+                          : 'suspect-button'
+                    }
+                    onClick={() => {
+                      setSelectedAnswer(name);
+                      setAnswerRevealed(true);
+                    }}
+                  >
+                    {name.toUpperCase()}
+                    <small>{name === 'Ambos' ? 'COARTÍFICES' : 'SOSPECHOSO/A'}</small>
+                  </button>
+                ))}
               </div>
-              {answerRevealed && <div className="answer-reveal"><span>VEREDICTO DE ESTA PRUEBA</span><strong>{answer[1].toUpperCase()}</strong><p>{selectedAnswer === answer[1] ? '¡Respuesta correcta! Caso resuelto... por ahora.' : `¡Te equivocaste! La investigación señala a ${answer[1]}. JAJAJA.`}</p><button onClick={() => { if (answerIndex === answers.length - 1) { setShowFinalVerdict(true); } else { setAnswerIndex(answerIndex + 1); setAnswerRevealed(false); setSelectedAnswer(''); } }}>{answerIndex === answers.length - 1 ? 'Revelar veredicto final' : 'Siguiente prueba'} <ChevronRight size={16} /></button></div>}
+
+              {answerRevealed && (
+                <div className="answer-reveal">
+                  <span>VEREDICTO DE ESTA PRUEBA</span>
+                  <strong>{answer[1].toUpperCase()}</strong>
+                  <p>
+                    {selectedAnswer === answer[1]
+                      ? '¡Respuesta correcta! Caso resuelto... por ahora.'
+                      : `¡Te equivocaste! La investigación señala a ${answer[1]}. JAJAJA.`}
+                  </p>
+                  <button
+                    onClick={() => {
+                      if (answerIndex === answers.length - 1) {
+                        setShowFinalVerdict(true);
+                      } else {
+                        setAnswerIndex(answerIndex + 1);
+                        setAnswerRevealed(false);
+                        setSelectedAnswer('');
+                      }
+                    }}
+                  >
+                    {answerIndex === answers.length - 1 ? 'Revelar veredicto final' : 'Siguiente prueba'}
+                    <ChevronRight size={16} />
+                  </button>
+                </div>
+              )}
             </div>
-            {showFinalVerdict && <div className="case-result">
-              <span className="case-stamp">DEPARTAMENTO DE INVESTIGACIÓN · CASO Nº 2026</span>
-              <div className="crime-image-frame"><img src={`${import.meta.env.BASE_URL}CRIMEN.PNG`} alt="Ilustración provisional de la escena del crimen: reemplazar por la imagen definitiva" /></div>
-              <div className="case-warning">PELIGRO: 2 SOSPECHOSOS</div>
-              <h3>Ambos culpables de robarse el corazón y la comida del otro.</h3>
-              <p>Condenados a seguir molestándose, riéndose y queriéndose por tiempo indefinido.</p>
-              <div className="case-verdict">Sentencia irrevocable. No se aceptan devoluciones.</div>
-              <span className="case-closed">✦ CASO CERRADO ✦</span>
-              <button className="restart-investigation" onClick={() => { setAnswerIndex(0); setAnswerRevealed(false); setSelectedAnswer(''); setShowFinalVerdict(false); }}>Volver a investigar</button>
-            </div>}
+
+            {showFinalVerdict && (
+              <div className="case-result">
+                <span className="case-stamp">DEPARTAMENTO DE INVESTIGACIÓN · CASO Nº 2026</span>
+                <div className="crime-image-frame">
+                  <img
+                    src={`${import.meta.env.BASE_URL}CRIMEN.PNG`}
+                    alt="Ilustración provisional de la escena del crimen: reemplazar por la imagen definitiva"
+                  />
+                </div>
+                <div className="case-warning">PELIGRO: 2 SOSPECHOSOS</div>
+                <h3>Ambos culpables de robarse el corazón y la comida del otro.</h3>
+                <p>Condenados a seguir molestándose, riéndose y queriéndose por tiempo indefinido.</p>
+                <div className="case-verdict">Sentencia irrevocable. No se aceptan devoluciones.</div>
+                <span className="case-closed">✦ CASO CERRADO ✦</span>
+                <button
+                  className="restart-investigation"
+                  onClick={() => {
+                    setAnswerIndex(0);
+                    setAnswerRevealed(false);
+                    setSelectedAnswer('');
+                    setShowFinalVerdict(false);
+                  }}
+                >
+                  Volver a investigar
+                </button>
+              </div>
+            )}
           </div>
         </section>
 
@@ -600,10 +860,17 @@ export default function App() {
             <span className="letter-eyebrow">07 · UNA ÚLTIMA COSITA</span>
             <h2>Para mi Loba 🐺</h2>
             <p className="letter-intro">Hay algo que quiero decirte antes de comenzar este nuevo año.</p>
+
             {!letterOpened ? (
               <div className="envelope-reveal">
-                <div className="letter-envelope" aria-hidden="true"><div className="envelope-paper"><Heart fill="currentColor" /></div><div className="envelope-flap"></div><div className="envelope-seal">♥</div></div>
-                <button className="open-letter-button" onClick={() => setLetterOpened(true)}><Mail size={18} /> Abrir mi carta</button>
+                <div className="letter-envelope" aria-hidden="true">
+                  <div className="envelope-paper"><Heart fill="currentColor" /></div>
+                  <div className="envelope-flap"></div>
+                  <div className="envelope-seal">♥</div>
+                </div>
+                <button className="open-letter-button" onClick={() => setLetterOpened(true)}>
+                  <Mail size={18} /> Abrir mi carta
+                </button>
                 <span className="envelope-hint">Una pequeña sorpresa para ti</span>
               </div>
             ) : (
@@ -611,16 +878,28 @@ export default function App() {
                 <div className="paper-topline">✦　UNA CARTA PARA TI　✦</div>
                 <div className="paper-date">31 de diciembre de 2026</div>
                 <h3>Querida mía,</h3>
-                {letterParagraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
-                <p className="italian-ending">E tra tutti i desideri che ho per questo nuovo anno, il più grande sei sempre tu. Ti amo, mia lupacchiotta. ❤️</p>
-                <div className="paper-signature">Con todo mi amor,<br /><span>Un Panquesito ♡</span></div>
+                {letterParagraphs.map((paragraph) => (
+                  <p key={paragraph}>{paragraph}</p>
+                ))}
+                <p className="italian-ending">
+                  E tra tutti i desideri che ho per questo nuovo anno, il più grande sei sempre tu. Ti amo, mia lupacchiotta. ❤️
+                </p>
+                <div className="paper-signature">
+                  Con todo mi amor,<br />
+                  <span>Un Panquesito ♡</span>
+                </div>
                 <div className="paper-bottom-flourish">✧　♡　✧</div>
               </article>
             )}
           </div>
         </section>
       </main>
-      <MemoryModal memory={activeMemory} onClose={() => setActiveMemory(null)} onMove={moveMemory} />
+
+      <MemoryModal
+        memory={activeMemory}
+        onClose={() => setActiveMemory(null)}
+        onMove={moveMemory}
+      />
     </>
   );
 }
