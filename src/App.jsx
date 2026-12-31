@@ -69,6 +69,29 @@ function Heading({ eyebrow, title, subtitle }) {
   );
 }
 
+// Componente reutilizable de carga.
+function LoadingScreen({ inline = false }) {
+  return (
+    <div
+      className={`loading-screen ${inline ? 'loading-screen-inline' : ''}`}
+      role="status"
+      aria-label="Loading"
+    >
+      <div className="loading-content">
+        <div className="loading-hearts" aria-hidden="true">
+          <span>♥</span>
+          <span>♥</span>
+          <span>♥</span>
+        </div>
+
+        <p>
+          LOADING<span className="loading-dots">...</span>
+        </p>
+      </div>
+    </div>
+  );
+}
+
 function MemoryModal({ memory, onClose, onMove }) {
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
@@ -277,6 +300,9 @@ function MemoryModal({ memory, onClose, onMove }) {
 }
 
 export default function App() {
+  const [initialLoading, setInitialLoading] = useState(true);
+  const [crimeImageLoaded, setCrimeImageLoaded] = useState(false);
+
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeMemory, setActiveMemory] = useState(null);
   const [memoryMonth, setMemoryMonth] = useState('TODOS');
@@ -286,17 +312,83 @@ export default function App() {
   const [answerRevealed, setAnswerRevealed] = useState(false);
   const [selectedAnswer, setSelectedAnswer] = useState('');
   const [showFinalVerdict, setShowFinalVerdict] = useState(false);
+  const [crimeLoading, setCrimeLoading] = useState(false);
   const [letterOpened, setLetterOpened] = useState(false);
   const [memorySearch, setMemorySearch] = useState('');
 
-  // Referencia y estado del arrastre de miniaturas.
+  // Referencias para el desplazamiento de miniaturas y el resultado del crimen.
   const thumbnailsRef = useRef(null);
+  const crimeResultRef = useRef(null);
+
   const thumbnailDrag = useRef({
     active: false,
     moved: false,
     startX: 0,
     scrollLeft: 0
   });
+
+  // Carga inicial de imágenes principales y fotografías del álbum.
+  useEffect(() => {
+    let cancelled = false;
+    const imageAssets = [
+      'Banner.png',
+      'mari.png',
+      'miguel.png',
+      'CRIMEN.PNG',
+      ...memories
+        .filter((memory) => memory.type === 'photo' && memory.src)
+        .map((memory) => memory.src)
+    ];
+
+    const preloadImages = Promise.all(
+      imageAssets.map((src) => new Promise((resolve) => {
+        const img = new Image();
+
+        img.onload = resolve;
+        img.onerror = resolve;
+        img.src = `${import.meta.env.BASE_URL}${src}`;
+
+        if (img.complete) resolve();
+      }))
+    );
+
+    // Evita que la animación desaparezca demasiado rápido.
+    const minimumTime = new Promise((resolve) => {
+      window.setTimeout(resolve, 700);
+    });
+
+    // Evita que un recurso defectuoso deje la página cargando indefinidamente.
+    const maximumTime = new Promise((resolve) => {
+      window.setTimeout(resolve, 8000);
+    });
+
+    Promise.race([
+      Promise.all([preloadImages, minimumTime]),
+      maximumTime
+    ]).then(() => {
+      if (!cancelled) {
+        setInitialLoading(false);
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // Centra el resultado del crimen cuando la imagen ya terminó de cargar.
+  useEffect(() => {
+    if (!showFinalVerdict || !crimeImageLoaded) return;
+
+    const frame = window.requestAnimationFrame(() => {
+      crimeResultRef.current?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'center'
+      });
+    });
+
+    return () => window.cancelAnimationFrame(frame);
+  }, [showFinalVerdict, crimeImageLoaded]);
 
   const nav = [
     ['inicio', 'Inicio'], ['nosotros', 'Nosotros'], ['recuerdos', 'Recuerdos'],
@@ -810,7 +902,12 @@ export default function App() {
                   <button
                     onClick={() => {
                       if (answerIndex === answers.length - 1) {
-                        setShowFinalVerdict(true);
+                        setCrimeLoading(true);
+
+                        window.setTimeout(() => {
+                          setCrimeLoading(false);
+                          setShowFinalVerdict(true);
+                        }, 2500);
                       } else {
                         setAnswerIndex(answerIndex + 1);
                         setAnswerRevealed(false);
@@ -824,21 +921,38 @@ export default function App() {
                 </div>
               )}
             </div>
-
+            {crimeLoading && (
+              <div className="crime-loading">
+                <div className="loading-hearts">
+                  <Heart fill="currentColor" />
+                  <Heart fill="currentColor" />
+                  <Heart fill="currentColor" />
+                </div>
+                <span>LOADING...</span>
+              </div>
+            )}
             {showFinalVerdict && (
-              <div className="case-result">
+              <div className="case-result" ref={crimeResultRef}>
                 <span className="case-stamp">DEPARTAMENTO DE INVESTIGACIÓN · CASO Nº 2026</span>
+
                 <div className="crime-image-frame">
+                  {!crimeImageLoaded && <LoadingScreen inline />}
+
                   <img
+                    className={crimeImageLoaded ? 'is-loaded' : ''}
                     src={`${import.meta.env.BASE_URL}CRIMEN.PNG`}
-                    alt="Ilustración provisional de la escena del crimen: reemplazar por la imagen definitiva"
+                    alt="Ilustración de nuestra escena del crimen"
+                    onLoad={() => setCrimeImageLoaded(true)}
+                    onError={() => setCrimeImageLoaded(true)}
                   />
                 </div>
+
                 <div className="case-warning">PELIGRO: 2 SOSPECHOSOS</div>
                 <h3>Ambos culpables de robarse el corazón y la comida del otro.</h3>
                 <p>Condenados a seguir molestándose, riéndose y queriéndose por tiempo indefinido.</p>
                 <div className="case-verdict">Sentencia irrevocable. No se aceptan devoluciones.</div>
                 <span className="case-closed">✦ CASO CERRADO ✦</span>
+
                 <button
                   className="restart-investigation"
                   onClick={() => {
@@ -846,6 +960,7 @@ export default function App() {
                     setAnswerRevealed(false);
                     setSelectedAnswer('');
                     setShowFinalVerdict(false);
+                    setCrimeImageLoaded(false);
                   }}
                 >
                   Volver a investigar
@@ -894,6 +1009,8 @@ export default function App() {
           </div>
         </section>
       </main>
+
+      {initialLoading && <LoadingScreen />}
 
       <MemoryModal
         memory={activeMemory}
