@@ -339,7 +339,7 @@ export default function App() {
             <h1><span className="hero-title-first">Para mi&nbsp;&nbsp;</span><span className="hero-title-second"><em>Marilinda</em><span className="gold-dot">♡</span></span></h1>
             <p>Un lugarcito para nuestras risas, recuerdos y todas las historias que todavía nos esperan.</p>
             <a href="#combinacion" className="primary-link">Seguir descubriendo <ArrowDown size={17} /></a>
-            <div className="hero-sign">Miguel <span>♥</span> Mari</div>
+            <div className="hero-sign">Miguel <span>♥</span> Mariana</div>
           </div>
           <div className="hero-bottom">Hecho con cariño, para ti</div>
         </section>
@@ -361,7 +361,7 @@ export default function App() {
                   />
                   <div className="mbti-photo-caption">
                     <span>LA LÓGICA</span>
-                    <h3>Mari</h3>
+                    <h3>Mariana</h3>
                     <p>INTP</p>
                   </div>
                 </div>
